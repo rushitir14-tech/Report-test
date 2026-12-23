@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 24px;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .logo-wrap { text-align: center; margin: 20px 0 40px; }
+  .logo-wrap img { max-width: 150px; }
+  .logo-placeholder {
+    width: 150px; height: 80px; margin: auto;
+    border: 2px dashed #999; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: #999; font-size: 14px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 0 32px;
+  }
+  .field {
+    width: 100%;
+    background: #f1f1f2;
+    border: none;
+    border-radius: 999px;
+    padding: 18px 20px;
+    font-size: 17px;
+    margin-bottom: 16px;
+    color: #111;
+  }
+  .field::placeholder { color: #8a8a8e; }
+  button {
+    width: 100%;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 18px;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  button:disabled { background: #c8c8c8; }
+  #s { text-align: center; color: #444; }
+</style>
+</head>
+<body>
+
+<div class="logo-wrap">
+  <img src="logo.png" alt="Logo"
+    onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-placeholder',textContent:'LOGO'}))">
+</div>
+
+<h1>Report</h1>
+
+<form id="f">
+  <input class="field" type="email" name="email" placeholder="Email address" maxlength="254" required>
+  <input class="field" type="text" name="note" placeholder="Note" minlength="10" maxlength="2000" required>
+  <button id="btn">Send</button>
+</form>
+<p id="s"></p>
+
+<script>
+const f = document.getElementById('f');
+const s = document.getElementById('s');
+const btn = document.getElementById('btn');
+f.onsubmit = async e => {
+  e.preventDefault();
+  btn.disabled = true;
+  s.textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: f.elements.email.value, note: f.elements.note.value })
+    });
+    s.textContent = r.ok ? 'Thanks, report sent.'
+      : r.status === 400 ? 'Please enter a real email and a note.'
+      : 'Server error, try again.';
+    if (r.ok) f.reset();
+  } catch {
+    s.textContent = 'No connection, try again.';
+  }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
